@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRDT Visual Explainer — Collaborative Text Editing</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="crdt-animation/styles.css">
+</head>
+
+<body>
+    <div class="app">
+        <!-- Progress Bar -->
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <span class="logo">🔀</span>
+                <h1>CRDT <span class="accent">Visual Explainer</span></h1>
+            </div>
+            <div class="scene-indicator" id="sceneIndicator">Scene 1 / 5</div>
+        </header>
+
+        <!-- Scene Container -->
+        <div class="scene-container" id="sceneContainer">
+
+            <!-- ============ SCENE 1: The Problem ============ -->
+            <section class="scene" id="scene1">
+                <div class="scene-header">
+                    <span class="scene-number">01</span>
+                    <h2>The Problem — Index-Based Operations Break</h2>
+                    <p class="scene-subtitle">When two users edit simultaneously, position-based operations cause
+                        divergence</p>
+                </div>
+                <div class="editors-panel">
+                    <div class="editor-box alice">
+                        <div class="editor-label"><span class="user-dot alice-dot"></span> Thomas</div>
+                        <div class="editor-content" id="s1-alice"></div>
+                        <div class="op-badge" id="s1-alice-op"></div>
+                    </div>
+                    <div class="network-area" id="s1-network">
+                        <div class="network-label">Network</div>
+                        <div class="arrow-track">
+                            <div class="net-arrow alice-arrow" id="s1-arrow-a">INS("X", @1) →</div>
+                            <div class="net-arrow bob-arrow" id="s1-arrow-b">← INS("Y", @3)</div>
+                        </div>
+                    </div>
+                    <div class="editor-box bob">
+                        <div class="editor-label"><span class="user-dot bob-dot"></span> Arthur</div>
+                        <div class="editor-content" id="s1-bob"></div>
+                        <div class="op-badge" id="s1-bob-op"></div>
+                    </div>
+                </div>
+                <div class="result-area" id="s1-result"></div>
+                <div class="step-narrative" id="s1-narrative">Click <strong>Next Step</strong> to begin the animation.
+                </div>
+            </section>
+
+            <!-- ============ SCENE 2: CRDT Unique IDs ============ -->
+            <section class="scene" id="scene2" style="display:none">
+                <div class="scene-header">
+                    <span class="scene-number">02</span>
+                    <h2>The CRDT Idea — Unique Character IDs</h2>
+                    <p class="scene-subtitle">Instead of indices, every character gets a globally unique, immutable ID
+                    </p>
+                </div>
+                <div class="editors-panel">
+                    <div class="editor-box alice">
+                        <div class="editor-label"><span class="user-dot alice-dot"></span> Thomas</div>
+                        <div class="editor-content crdt-chars" id="s2-alice"></div>
+                        <div class="op-badge" id="s2-alice-op"></div>
+                    </div>
+                    <div class="network-area" id="s2-network">
+                        <div class="network-label">Network</div>
+                        <div class="arrow-track">
+                            <div class="net-arrow alice-arrow" id="s2-arrow-a">INS("X", after H₁) →</div>
+                            <div class="net-arrow bob-arrow" id="s2-arrow-b">← INS("Y", after L₃)</div>
+                        </div>
+                    </div>
+                    <div class="editor-box bob">
+                        <div class="editor-label"><span class="user-dot bob-dot"></span> Arthur</div>
+                        <div class="editor-content crdt-chars" id="s2-bob"></div>
+                        <div class="op-badge" id="s2-bob-op"></div>
+                    </div>
+                </div>
+                <div class="result-area" id="s2-result"></div>
+                <div class="step-narrative" id="s2-narrative">Each character has a <strong>unique ID</strong> that never
+                    changes.</div>
+            </section>
+
+            <!-- ============ SCENE 3: Concurrent Insert Tie-Breaking ============ -->
+            <section class="scene" id="scene3" style="display:none">
+                <div class="scene-header">
+                    <span class="scene-number">03</span>
+                    <h2>Concurrent Inserts — Tie-Breaking</h2>
+                    <p class="scene-subtitle">When two users insert at the same position, a deterministic rule decides
+                        the order</p>
+                </div>
+                <div class="editors-panel">
+                    <div class="editor-box alice">
+                        <div class="editor-label"><span class="user-dot alice-dot"></span> Thomas</div>
+                        <div class="editor-content crdt-chars" id="s3-alice"></div>
+                        <div class="op-badge" id="s3-alice-op"></div>
+                    </div>
+                    <div class="network-area" id="s3-network">
+                        <div class="network-label">Network</div>
+                        <div class="arrow-track">
+                            <div class="net-arrow alice-arrow" id="s3-arrow-a">INS("T", after H₁) →</div>
+                            <div class="net-arrow bob-arrow" id="s3-arrow-b">← INS("A", after H₁)</div>
+                        </div>
+                    </div>
+                    <div class="editor-box bob">
+                        <div class="editor-label"><span class="user-dot bob-dot"></span> Arthur</div>
+                        <div class="editor-content crdt-chars" id="s3-bob"></div>
+                        <div class="op-badge" id="s3-bob-op"></div>
+                    </div>
+                </div>
+                <div class="result-area" id="s3-result"></div>
+                <div class="step-narrative" id="s3-narrative">Both users insert <strong>after the same
+                        character</strong>. Who goes first?</div>
+            </section>
+
+            <!-- ============ SCENE 4: Tombstone Deletions ============ -->
+            <section class="scene" id="scene4" style="display:none">
+                <div class="scene-header">
+                    <span class="scene-number">04</span>
+                    <h2>Deletion — Tombstones</h2>
+                    <p class="scene-subtitle">Deleted characters are marked, not removed — they may still be referenced
+                        by others</p>
+                </div>
+                <div class="editors-panel">
+                    <div class="editor-box alice">
+                        <div class="editor-label"><span class="user-dot alice-dot"></span> Thomas</div>
+                        <div class="editor-content crdt-chars" id="s4-alice"></div>
+                        <div class="op-badge" id="s4-alice-op"></div>
+                    </div>
+                    <div class="network-area" id="s4-network">
+                        <div class="network-label">Network</div>
+                        <div class="arrow-track">
+                            <div class="net-arrow alice-arrow" id="s4-arrow-a">INS("Z", after L₃) →</div>
+                            <div class="net-arrow bob-arrow" id="s4-arrow-b">← DEL(L₃)</div>
+                        </div>
+                    </div>
+                    <div class="editor-box bob">
+                        <div class="editor-label"><span class="user-dot bob-dot"></span> Arthur</div>
+                        <div class="editor-content crdt-chars" id="s4-bob"></div>
+                        <div class="op-badge" id="s4-bob-op"></div>
+                    </div>
+                </div>
+                <div class="tombstone-explanation" id="s4-tombstone" style="display:none">
+                    <div class="tomb-row">
+                        <div class="tomb-label">Internal structure</div>
+                        <div class="tomb-content" id="s4-internal"></div>
+                    </div>
+                    <div class="tomb-row">
+                        <div class="tomb-label">Rendered text</div>
+                        <div class="tomb-content" id="s4-rendered"></div>
+                    </div>
+                </div>
+                <div class="result-area" id="s4-result"></div>
+                <div class="step-narrative" id="s4-narrative">What happens when one user deletes a character that
+                    another user just used as an anchor?</div>
+            </section>
+
+            <!-- ============ SCENE 5: Summary ============ -->
+            <section class="scene" id="scene5" style="display:none">
+                <div class="scene-header">
+                    <span class="scene-number">05</span>
+                    <h2>Summary — OT vs CRDT</h2>
+                    <p class="scene-subtitle">Two approaches to the same problem, each with distinct trade-offs</p>
+                </div>
+                <div class="summary-grid">
+                    <div class="summary-card ot-card">
+                        <h3>Operational Transformation</h3>
+                        <ul>
+                            <li>Uses <strong>index-based</strong> operations</li>
+                            <li>Server <strong>transforms</strong> conflicting ops</li>
+                            <li>Requires a <strong>central server</strong></li>
+                            <li>Mature — used by <strong>Google Docs</strong></li>
+                            <li class="pro">Lower metadata overhead</li>
+                            <li class="con">Complex transform functions</li>
+                        </ul>
+                    </div>
+                    <div class="vs-badge">VS</div>
+                    <div class="summary-card crdt-card">
+                        <h3>CRDTs</h3>
+                        <ul>
+                            <li>Uses <strong>unique ID-based</strong> operations</li>
+                            <li>Operations are <strong>inherently commutative</strong></li>
+                            <li>Works <strong>peer-to-peer</strong> (no central server needed)</li>
+                            <li>Modern — used by <strong>Figma</strong></li>
+                            <li class="pro">Simpler conflict model</li>
+                            <li class="con">Tombstone / metadata overhead</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="takeaway-cards">
+                    <div class="takeaway"><span>🆔</span> CRDTs assign unique IDs to every element — operations
+                        reference IDs, not positions</div>
+                    <div class="takeaway"><span>🔀</span> Operations are commutative & associative — order doesn't
+                        matter</div>
+                    <div class="takeaway"><span>🪦</span> Deletions use tombstones — metadata grows monotonically</div>
+                    <div class="takeaway"><span>🤝</span> Deterministic tie-breaking ensures all replicas converge</div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="nav-controls">
+            <button class="nav-btn" id="prevBtn" disabled>← Previous</button>
+            <div class="step-controls">
+                <button class="nav-btn primary" id="nextStepBtn">Next Step →</button>
+            </div>
+            <button class="nav-btn" id="nextSceneBtn" disabled>Next Scene ⏭</button>
+        </nav>
+    </div>
+
+    <script src="crdt-animation/app.js"></script>
+</body>
+
+</html>

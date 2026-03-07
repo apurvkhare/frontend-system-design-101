@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rich Text Editor System Design - Interactive Demos</title>
+    <link rel="stylesheet" href="styles.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h1>📝 Rich Text Editor</h1>
+            <p class="subtitle">System Design Demos</p>
+        </div>
+        <ul class="nav-list">
+            <li class="nav-item active" data-demo="rendering">
+                <span class="nav-icon">🎨</span>
+                <span>Rendering Approaches</span>
+            </li>
+            <li class="nav-item" data-demo="contenteditable">
+                <span class="nav-icon">✏️</span>
+                <span>ContentEditable Deep Dive</span>
+            </li>
+            <li class="nav-item" data-demo="selection">
+                <span class="nav-icon">📍</span>
+                <span>Selection Inspector</span>
+            </li>
+            <li class="nav-item" data-demo="state">
+                <span class="nav-icon">🏗️</span>
+                <span>State Model & Formatting</span>
+            </li>
+            <li class="nav-item" data-demo="update-loop">
+                <span class="nav-icon">🔄</span>
+                <span>Update Loop</span>
+            </li>
+            <li class="nav-item" data-demo="node-structures">
+                <span class="nav-icon">🔗</span>
+                <span>Node Structures</span>
+            </li>
+        </ul>
+        <div class="sidebar-footer">
+            <p class="tip">💡 Open DevTools (F12) to inspect elements!</p>
+        </div>
+    </nav>
+
+    <main class="content">
+        <!-- Demo 1: Rendering Approaches -->
+        <section id="rendering" class="demo-section active">
+            <div class="demo-header">
+                <h2>Rendering Approaches Comparison</h2>
+                <p class="demo-subtitle">4 ways to render editable text - each with trade-offs</p>
+            </div>
+
+            <div class="demo-grid four-cols">
+                <!-- Textarea -->
+                <div class="demo-card">
+                    <div class="card-header">
+                        <h3>&lt;textarea&gt;</h3>
+                        <span class="badge badge-red">Plain Text Only</span>
+                    </div>
+                    <div class="card-content">
+                        <textarea class="demo-textarea" placeholder="Try typing here...">Hello World
+This is a second line</textarea>
+                        <div class="instructions">
+                            <p>Try: Select text + <kbd>Ctrl</kbd>+<kbd>B</kbd></p>
+                            <p class="result">❌ Nothing happens - no rich text support</p>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <ul class="pros-cons">
+                            <li class="pro">Multi-line support</li>
+                            <li class="con">No formatting</li>
+                            <li class="pro">Native cursor</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- DOM with Fake Cursors -->
+                <div class="demo-card">
+                    <div class="card-header">
+                        <h3>DOM + Fake Cursor</h3>
+                        <span class="badge badge-orange">Complex!</span>
+                    </div>
+                    <div class="card-content">
+                        <div class="fake-cursor-demo" id="fake-cursor-demo">
+                            <span class="word">Hello</span> <span class="word">World</span>
+                            <span class="fake-cursor"></span>
+                        </div>
+                        <div class="instructions">
+                            <p>Click words to "move" cursor</p>
+                            <p class="result">⚠️ Custom cursor positioning is very hard!</p>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <ul class="pros-cons">
+                            <li class="pro">Rich formatting</li>
+                            <li class="con">Custom cursor needed</li>
+                            <li class="con">Complex text measurement</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- ContentEditable -->
+                <div class="demo-card featured">
+                    <div class="card-header">
+                        <h3>contenteditable</h3>
+                        <span class="badge badge-green">Rich Text!</span>
+                    </div>
+                    <div class="card-content">
+                        <div class="demo-contenteditable" contenteditable="true">Hello <strong>World</strong></div>
+                        <div class="instructions">
+                            <p>Try: Select text + <kbd>Ctrl</kbd>+<kbd>B</kbd></p>
+                            <p class="result">✅ Text becomes bold! Inspect to see &lt;b&gt; tags</p>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <ul class="pros-cons">
+                            <li class="pro">Rich formatting</li>
+                            <li class="pro">Native cursor</li>
+                            <li class="con">Browser inconsistencies</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Canvas -->
+                <div class="demo-card">
+                    <div class="card-header">
+                        <h3>&lt;canvas&gt;</h3>
+                        <span class="badge badge-purple">Custom Everything</span>
+                    </div>
+                    <div class="card-content">
+                        <canvas id="canvas-demo" class="demo-canvas" width="200" height="80"></canvas>
+                        <div class="instructions">
+                            <p>Inspect this element in DevTools</p>
+                            <p class="result">⚠️ Screen readers can't access text inside!</p>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <ul class="pros-cons">
+                            <li class="pro">Full control</li>
+                            <li class="con">Custom cursor needed</li>
+                            <li class="con">Accessibility issues</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="comparison-table-wrapper">
+                <h3>📊 Feature Comparison</h3>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Approach</th>
+                            <th>Rich Formatting</th>
+                            <th>Cursors</th>
+                            <th>Implementation</th>
+                            <th>Used By</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>&lt;textarea&gt;</code></td>
+                            <td class="no">❌ No</td>
+                            <td class="yes">✅ Native</td>
+                            <td class="easy">Easy</td>
+                            <td>Code editors, comments</td>
+                        </tr>
+                        <tr>
+                            <td><code>DOM + Fake Cursor</code></td>
+                            <td class="yes">✅ Yes</td>
+                            <td class="no">⚙️ Custom</td>
+                            <td class="hard">High</td>
+                            <td>Rarely used</td>
+                        </tr>
+                        <tr class="highlight-row">
+                            <td><code>contenteditable</code></td>
+                            <td class="yes">✅ Yes</td>
+                            <td class="yes">✅ Native</td>
+                            <td class="medium">Moderate</td>
+                            <td>Lexical, Slate, Gmail</td>
+                        </tr>
+                        <tr>
+                            <td><code>&lt;canvas&gt;</code></td>
+                            <td class="yes">✅ Custom</td>
+                            <td class="no">⚙️ Custom</td>
+                            <td class="hard">Very High</td>
+                            <td>Google Docs</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="key-insight">
+                <h3>🎯 Key Insight</h3>
+                <p><strong>contenteditable</strong> is the sweet spot - you get native rich text support and cursor
+                    handling for free. That's why Lexical, Slate, Quill, and most editors use it!</p>
+            </div>
+        </section>
+
+        <!-- Demo 2: ContentEditable Deep Dive -->
+        <section id="contenteditable" class="demo-section">
+            <div class="demo-header">
+                <h2>ContentEditable Deep Dive</h2>
+                <p class="demo-subtitle">Understanding the HTML attribute that powers rich text editing</p>
+            </div>
+
+            <div class="demo-grid two-cols">
+                <!-- Native Formatting -->
+                <div class="demo-card large">
+                    <div class="card-header">
+                        <h3>Native Formatting Shortcuts</h3>
+                        <span class="badge badge-green">Try These!</span>
+                    </div>
+                    <div class="card-content">
+                        <div id="format-editor" class="demo-contenteditable large" contenteditable="true">
+                            Type here and try the keyboard shortcuts below to format your text. Select some text first!
+                        </div>
+                        <div class="shortcut-grid">
+                            <div class="shortcut">
+                                <kbd>Ctrl</kbd>+<kbd>B</kbd>
+                                <span>Bold</span>
+                            </div>
+                            <div class="shortcut">
+                                <kbd>Ctrl</kbd>+<kbd>I</kbd>
+                                <span>Italic</span>
+                            </div>
+                            <div class="shortcut">
+                                <kbd>Ctrl</kbd>+<kbd>U</kbd>
+                                <span>Underline</span>
+                            </div>
+                            <div class="shortcut">
+                                <kbd>Ctrl</kbd>+<kbd>Z</kbd>
+                                <span>Undo</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DOM Output -->
+                <div class="demo-card large">
+                    <div class="card-header">
+                        <h3>Live DOM Output</h3>
+                        <span class="badge badge-blue">Updates in Real-time</span>
+                    </div>
+                    <div class="card-content">
+                        <pre id="dom-output" class="code-output"><code>&lt;div contenteditable="true"&gt;
+  Type here...
+&lt;/div&gt;</code></pre>
+                        <p class="hint">Watch how the DOM changes as you format text ↑</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="demo-grid two-cols">
+                <!-- Text Nodes Explanation -->
+                <div class="demo-card">
+                    <div class="card-header">
+                        <h3>🧩 Understanding Text Nodes</h3>
+                    </div>
+                    <div class="card-content">
+                        <div class="text-node-demo">
+                            <p>How many DOM nodes in this HTML?</p>
+                            <pre
+                                class="code-small"><code>&lt;p&gt;Hello &lt;strong&gt;World&lt;/strong&gt;&lt;/p&gt;</code></pre>
+                            <button id="reveal-nodes" class="btn btn-primary">Reveal Answer</button>
+                            <div id="nodes-answer" class="answer hidden">
+                                <p><strong>4 nodes!</strong></p>
+                                <ol class="node-list">
+                                    <li><code>HTMLParagraphElement</code> (&lt;p&gt;)</li>
+                                    <li><code>Text</code> node: "Hello "</li>
+                                    <li><code>HTMLStrongElement</code> (&lt;strong&gt;)</li>
+                                    <li><code>Text</code> node: "World"</li>
+                                </ol>
+                                <p class="hint">Text is always in Text nodes - they're invisible in DevTools by default!
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cursor Demo -->
+                <div class="demo-card">
+                    <div class="card-header">
+                        <h3>📍 Cursor Behavior</h3>
+                    </div>
+                    <div class="card-content">
+                        <div class="cursor-demo-area">
+                            <div contenteditable="true" class="demo-contenteditable multi-line">
+                                <h2>Large Heading</h2>
+                                <p>Normal text here</p>
+                                <small>Small text</small>
+                            </div>
+                        </div>
+                        <p class="hint">Notice how the cursor height automatically matches the text size!</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="key-insight">
+                <h3>⚠️ The Catch with ContentEditable</h3>
+                <ul>
+                    <li><strong>Browser inconsistencies:</strong> Chrome and Safari may produce different HTML for the
+                        same action</li>
+                    <li><strong>Limited formatting:</strong> Only inline formatting built-in, no headings/lists
+                        shortcuts</li>
+                    <li><strong>HTML is unsafe:</strong> Storing raw HTML can lead to XSS vulnerabilities</li>
+                </ul>
+                <p class="solution">That's why editors like Lexical intercept events and maintain their own state model!
+                    →</p>
+            </div>
+        </section>
+
+        <!-- Demo 3: Selection Inspector -->
+        <section id="selection" class="demo-section">
+            <div class="demo-header">
+                <h2>Selection Inspector</h2>
+                <p class="demo-subtitle">Real-time visualization of the browser's Selection object</p>
+            </div>
+
+            <div class="demo-grid two-cols">
+                <div class="demo-card large">
+                    <div class="card-header">
+                        <h3>Select Text Here</h3>
+                        <span class="badge badge-blue">Click and drag</span>
+                    </div>
+                    <div class="card-content">
+                        <div id="selection-editor" class="demo-contenteditable large" contenteditable="true">
+                            <p>The quick <strong>brown fox</strong> jumps over the <em>lazy dog</em>.</p>
+                            <p>Try selecting text across multiple elements to see how selection works!</p>
+                        </div>
+                        <div class="selection-actions">
+                            <button id="select-backwards" class="btn btn-secondary">Demo Backwards Selection</button>
+                            <button id="select-cross-node" class="btn btn-secondary">Demo Cross-Node Selection</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="demo-card large">
+                    <div class="card-header">
+                        <h3>Selection Object State</h3>
+                        <span class="badge badge-green live-badge">LIVE</span>
+                    </div>
+                    <div class="card-content">
+                        <div id="selection-state" class="state-display">
+                            <div class="state-row">
+                                <span class="state-label">type:</span>
+                                <span id="sel-type" class="state-value">"None"</span>
+                            </div>
+                            <div class="state-row">
+                                <span class="state-label">anchorNode:</span>
+                                <span id="sel-anchor-node" class="state-value">null</span>
+                            </div>
+                            <div class="state-row">
+                                <span class="state-label">anchorOffset:</span>
+                                <span id="sel-anchor-offset" class="state-value">0</span>
+                            </div>
+                            <div class="state-row">
+                                <span class="state-label">focusNode:</span>
+                                <span id="sel-focus-node" class="state-value">null</span>
+                            </div>
+                            <div class="state-row">
+                                <span class="state-label">focusOffset:</span>
+                                <span id="sel-focus-offset" class="state-value">0</span>
+                            </div>
+                            <div class="state-row highlight">
+                                <span class="state-label">isBackwards:</span>
+                                <span id="sel-backwards" class="state-value">false</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="visual-diagram">
+                <h3>📐 Selection Direction Matters!</h3>
+                <div class="direction-demo">
+                    <div class="direction-example">
+                        <h4>Forward Selection (Left → Right)</h4>
+                        <div class="text-with-markers">
+                            <span class="marker anchor">anchor</span>
+                            <span class="selected-text">Selected Text</span>
+                            <span class="marker focus">focus</span>
+                        </div>
+                        <p>Shift + → extends selection</p>
+                    </div>
+                    <div class="direction-example">
+                        <h4>Backward Selection (Right → Left)</h4>
+                        <div class="text-with-markers">
+                            <span class="marker focus">focus</span>
+                            <span class="selected-text">Selected Text</span>
+                            <span class="marker anchor">anchor</span>
+                        </div>
+                        <p>Shift + → shrinks selection!</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="key-insight">
+                <h3>🎯 Why This Matters</h3>
+                <p>Rich text editors need to:</p>
+                <ul>
+                    <li>Track selection to know WHERE to apply formatting</li>
+                    <li>Handle backwards selection for proper keyboard navigation</li>
+                    <li>Map browser selection to their internal state model</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Demo 4: State Model & Formatting -->
+        <section id="state" class="demo-section">
+            <div class="demo-header">
+                <h2>State Model & Formatting</h2>
+                <p class="demo-subtitle">How editors represent content internally (not as raw HTML)</p>
+            </div>
+
+            <div class="demo-grid two-cols">
+                <div class="demo-card large">
+                    <div class="card-header">
+                        <h3>Editor (Type here)</h3>
+                        <div class="toolbar">
+                            <button id="btn-bold" class="toolbar-btn" title="Bold">B</button>
+                            <button id="btn-italic" class="toolbar-btn" title="Italic"><em>I</em></button>
+                            <button id="btn-underline" class="toolbar-btn" title="Underline"><u>U</u></button>
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <div id="state-editor" class="demo-contenteditable large" contenteditable="true">Hello World
+                        </div>
+                    </div>
+                </div>
+
+                <div class="demo-card large">
+                    <div class="card-header">
+                        <h3>Internal State Model</h3>
+                        <span class="badge badge-green live-badge">LIVE</span>
+                    </div>
+                    <div class="card-content">
+                        <pre id="state-json" class="code-output json"><code>{
+  "type": "root",
+  "children": [
+    {
+      "type": "paragraph",
+      "children": [
+        { "type": "text", "text": "Hello World", "format": [] }
+      ]
+    }
+  ]
+}</code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <div class="formatting-demo-section">
+                <h3>🎨 How Formatting Works</h3>
+                <div class="format-example">
+                    <p>For the text: <strong>Tarzan</strong> <strong><u>and</u></strong> <u>Jane</u></p>
+
+                    <div class="approach-comparison">
+                        <div class="approach">
+                            <h4>❌ Nested Tags (Complex)</h4>
+                            <pre><code>&lt;strong&gt;Tarzan &lt;u&gt;and&lt;/u&gt;&lt;/strong&gt;&lt;u&gt; Jane&lt;/u&gt;</code></pre>
+                            <p class="con">Hard to edit - need to manage nesting!</p>
+                        </div>
+                        <div class="approach preferred">
+                            <h4>✅ Flat Text Nodes (Lexical's Approach)</h4>
+                            <pre><code>[
+  { text: "Tarzan ", format: ["bold"] },
+  { text: "and", format: ["bold", "underline"] },
+  { text: " Jane", format: ["underline"] }
+]</code></pre>
+                            <p class="pro">Easy to edit - just update format arrays!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tree-visualization">
+                <h3>🌳 Node Tree Structure</h3>
+                <div class="tree">
+                    <div class="tree-node root">
+                        <span>Root</span>
+                        <div class="tree-children">
+                            <div class="tree-node element">
+                                <span>Paragraph</span>
+                                <div class="tree-children">
+                                    <div class="tree-node text">
+                                        <span>"Hello "</span>
+                                        <span class="format-tag">bold</span>
+                                    </div>
+                                    <div class="tree-node text">
+                                        <span>"World"</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <p class="tree-legend">
+                    <span class="legend-item root">Root Node</span>
+                    <span class="legend-item element">Element Node</span>
+                    <span class="legend-item text">Text Node (leaf)</span>
+                </p>
+            </div>
+
+            <div class="key-insight">
+                <h3>🎯 Why Use a Custom State Model?</h3>
+                <ul>
+                    <li><strong>Portability:</strong> Same data can render on web, mobile, etc.</li>
+                    <li><strong>Safety:</strong> No raw HTML = no XSS vulnerabilities</li>
+                    <li><strong>Undo/Redo:</strong> Easy to snapshot and restore states</li>
+                    <li><strong>Testing:</strong> Can test logic without a browser (headless)</li>
+                    <li><strong>Tamper-proof:</strong> Browser extensions can't corrupt your source of truth</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Demo 5: Update Loop -->
+        <section id="update-loop" class="demo-section">
+            <div class="demo-header">
+                <h2>Update Loop & Reconciliation</h2>
+                <p class="demo-subtitle">How editors efficiently update the DOM (like React's Virtual DOM)</p>
+            </div>
+
+            <div class="update-loop-container">
+                <div class="update-loop-controls">
+                    <button id="start-update-animation" class="btn btn-primary">▶ Start Animation</button>
+                    <button id="reset-update-animation" class="btn btn-secondary">↺ Reset</button>
+                    <span class="speed-control">
+                        <label>Speed:</label>
+                        <input type="range" id="animation-speed" min="1" max="5" value="3">
+                    </span>
+                </div>
+
+                <div class="update-loop-diagram">
+                    <!-- Step 1: User Event -->
+                    <div class="update-step" data-step="1">
+                        <div class="step-icon">⌨️</div>
+                        <div class="step-content">
+                            <h4>1. Intercept Event</h4>
+                            <p>User presses a key</p>
+                            <div class="step-detail">
+                                <code>keydown: 'a'</code>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flow-arrow" data-step="1">→</div>
+
+                    <!-- Step 2: Command -->
+                    <div class="update-step" data-step="2">
+                        <div class="step-icon">📋</div>
+                        <div class="step-content">
+                            <h4>2. Convert to Command</h4>
+                            <p>Map event to operation</p>
+                            <div class="step-detail">
+                                <code>INSERT_TEXT('a')</code>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flow-arrow" data-step="2">→</div>
+
+                    <!-- Step 3: Clone -->
+                    <div class="update-step" data-step="3">
+                        <div class="step-icon">📑</div>
+                        <div class="step-content">
+                            <h4>3. Clone State</h4>
+                            <p>Copy current state</p>
+                            <div class="step-detail clone-visual">
+                                <div class="state-box original">Current</div>
+                                <span class="clone-arrow">→</span>
+                                <div class="state-box pending">Pending</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flow-arrow" data-step="3">→</div>
+
+                    <!-- Step 4: Modify -->
+                    <div class="update-step" data-step="4">
+                        <div class="step-icon">✏️</div>
+                        <div class="step-content">
+                            <h4>4. Modify Clone</h4>
+                            <p>Apply command to pending state</p>
+                            <div class="step-detail">
+                                <code>"Hello" → "Helloa"</code>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="update-loop-diagram row-2">
+                    <!-- Step 5: Compare -->
+                    <div class="update-step wide" data-step="5">
+                        <div class="step-icon">🔍</div>
+                        <div class="step-content">
+                            <h4>5. Reconcile (Diff)</h4>
+                            <p>Compare states to find minimum changes</p>
+                            <div class="step-detail diff-visual">
+                                <div class="diff-box">
+                                    <div class="diff-line unchanged">{ type: "text",</div>
+                                    <div class="diff-line removed"> text: "Hello"</div>
+                                    <div class="diff-line added"> text: "Helloa"</div>
+                                    <div class="diff-line unchanged">}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flow-arrow" data-step="5">→</div>
+
+                    <!-- Step 6: DOM Update -->
+                    <div class="update-step wide" data-step="6">
+                        <div class="step-icon">🖥️</div>
+                        <div class="step-content">
+                            <h4>6. Update DOM</h4>
+                            <p>Apply only the necessary changes</p>
+                            <div class="step-detail dom-update-visual">
+                                <div class="dom-node">textNode.<span class="highlight">textContent</span> = "Helloa"
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="update-loop-comparison">
+                    <h3>Why Not Just Replace Everything?</h3>
+                    <div class="comparison-grid">
+                        <div class="comparison-bad">
+                            <h4>❌ Naive Approach</h4>
+                            <code>container.innerHTML = newHTML</code>
+                            <ul>
+                                <li>Destroys all nodes</li>
+                                <li>Loses selection/focus</li>
+                                <li>Slow for large documents</li>
+                            </ul>
+                        </div>
+                        <div class="comparison-good">
+                            <h4>✅ Reconciliation</h4>
+                            <code>node.textContent = "Helloa"</code>
+                            <ul>
+                                <li>Minimal DOM changes</li>
+                                <li>Preserves selection</li>
+                                <li>Fast & efficient</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="key-insight">
+                <h3>🎯 Just Like React!</h3>
+                <p>This update flow is exactly how React's Virtual DOM works:</p>
+                <ul>
+                    <li><strong>State change</strong> triggers an update</li>
+                    <li><strong>New virtual tree</strong> is created</li>
+                    <li><strong>Diff algorithm</strong> compares old vs new</li>
+                    <li><strong>Minimal patches</strong> applied to real DOM</li>
+                </ul>
+                <p class="solution">Lexical implements its own DOM reconciliation that's independent of React!</p>
+            </div>
+        </section>
+
+        <!-- Demo 6: Node Structures -->
+        <section id="node-structures" class="demo-section">
+            <div class="demo-header">
+                <h2>Node Data Structures</h2>
+                <p class="demo-subtitle">Comparing Map + Array vs Map + Linked List approaches</p>
+            </div>
+
+            <div class="structure-comparison">
+                <!-- Array Approach -->
+                <div class="structure-panel" id="array-structure">
+                    <div class="panel-header">
+                        <h3>📚 Map with Child Array</h3>
+                        <span class="badge badge-blue">Draft.js, Slate.js</span>
+                    </div>
+
+                    <div class="code-snippet">
+                        <pre><code>interface ElementNode {
+  children: Array&lt;NodeKey&gt;;
+}</code></pre>
+                    </div>
+
+                    <div class="node-diagram" id="array-diagram">
+                        <div class="node-map">
+                            <div class="map-title">NodeMap</div>
+                            <div class="map-entry" data-key="root">
+                                <span class="key">"root"</span>
+                                <span class="arrow">→</span>
+                                <div class="node-box element">
+                                    <span class="node-type">ElementNode</span>
+                                    <span class="children-arr">children: ["p1"]</span>
+                                </div>
+                            </div>
+                            <div class="map-entry" data-key="p1">
+                                <span class="key">"p1"</span>
+                                <span class="arrow">→</span>
+                                <div class="node-box element">
+                                    <span class="node-type">ElementNode</span>
+                                    <span class="children-arr">children: ["t1", "b1", "t2"]</span>
+                                </div>
+                            </div>
+                            <div class="map-entry" data-key="t1">
+                                <span class="key">"t1"</span>
+                                <span class="arrow">→</span>
+                                <div class="node-box text">
+                                    <span class="node-type">TextNode</span>
+                                    <span class="text-content">"Hello "</span>
+                                </div>
+                            </div>
+                            <div class="map-entry" data-key="b1">
+                                <span class="key">"b1"</span>
+                                <span class="arrow">→</span>
+                                <div class="node-box element">
+                                    <span class="node-type">ElementNode (bold)</span>
+                                    <span class="children-arr">children: ["t3"]</span>
+                                </div>
+                            </div>
+                            <div class="map-entry" data-key="t2">
+                                <span class="key">"t2"</span>
+                                <span class="arrow">→</span>
+                                <div class="node-box text">
+                                    <span class="node-type">TextNode</span>
+                                    <span class="text-content">" Jane"</span>
+                                </div>
+                            </div>
+                            <div class="map-entry" data-key="t3">
+                                <span class="key">"t3"</span>
+                                <span class="arrow">→</span>
+                                <div class="node-box text">
+                                    <span class="node-type">TextNode</span>
+                                    <span class="text-content">"World"</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="operation-demo">
+                        <h4>Insert Node Operation</h4>
+                        <button class="btn btn-sm" id="array-insert-btn">▶ Animate Insert</button>
+                        <div class="operation-steps" id="array-steps">
+                            <div class="op-step" data-step="1">1. Create new node in Map</div>
+                            <div class="op-step" data-step="2">2. Update parent's children array</div>
+                            <div class="op-step highlight-bad" data-step="3">3. Shift all following indices ⚠️</div>
+                        </div>
+                        <div class="complexity-note">
+                            <span class="bad">O(n)</span> - Array splice shifts elements
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Linked List Approach -->
+                <div class="structure-panel" id="linked-structure">
+                    <div class="panel-header">
+                        <h3>🔗 Map with Linked List</h3>
+                        <span class="badge badge-green">Lexical</span>
+                    </div>
+
+                    <div class="code-snippet">
+                        <pre><code>interface EditorNode {
+  parent: NodeKey | null;
+  prev: NodeKey | null;
+  next: NodeKey | null;
+}
+interface ElementNode {
+  firstChild: NodeKey | null;
+  lastChild: NodeKey | null;
+}</code></pre>
+                    </div>
+
+                    <div class="node-diagram" id="linked-diagram">
+                        <div class="linked-visual">
+                            <div class="linked-row">
+                                <div class="linked-node root" data-key="root">root</div>
+                            </div>
+                            <div class="vertical-pointer">↓ firstChild</div>
+                            <div class="linked-row">
+                                <div class="linked-node element" data-key="p1">p1</div>
+                            </div>
+                            <div class="vertical-pointer">↓ firstChild</div>
+                            <div class="linked-row children-row">
+                                <div class="linked-node text" data-key="t1">
+                                    <span>t1</span>
+                                    <small>"Hello "</small>
+                                </div>
+                                <div class="horizontal-pointer">↔</div>
+                                <div class="linked-node element" data-key="b1">
+                                    <span>b1</span>
+                                    <small>bold</small>
+                                </div>
+                                <div class="horizontal-pointer">↔</div>
+                                <div class="linked-node text" data-key="t2">
+                                    <span>t2</span>
+                                    <small>" Jane"</small>
+                                </div>
+                            </div>
+                            <div class="parent-pointers">
+                                <span>↑ parent</span>
+                                <span>↑ parent</span>
+                                <span>↑ parent</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="operation-demo">
+                        <h4>Insert Node Operation</h4>
+                        <button class="btn btn-sm btn-green" id="linked-insert-btn">▶ Animate Insert</button>
+                        <div class="operation-steps" id="linked-steps">
+                            <div class="op-step" data-step="1">1. Create new node in Map</div>
+                            <div class="op-step" data-step="2">2. Update prev.next pointer</div>
+                            <div class="op-step" data-step="3">3. Update next.prev pointer</div>
+                            <div class="op-step highlight-good" data-step="4">4. Done! No shifting needed ✅</div>
+                        </div>
+                        <div class="complexity-note">
+                            <span class="good">O(1)</span> - Just update pointers
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="comparison-table-container">
+                <h3>📊 Comparison</h3>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Operation</th>
+                            <th>Array</th>
+                            <th>Linked List</th>
+                            <th>Winner</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Access node by key</td>
+                            <td class="good">O(1)</td>
+                            <td class="good">O(1)</td>
+                            <td>🤝 Tie</td>
+                        </tr>
+                        <tr>
+                            <td>Insert/Delete child</td>
+                            <td class="bad">O(n)</td>
+                            <td class="good">O(1)</td>
+                            <td>🔗 Linked</td>
+                        </tr>
+                        <tr>
+                            <td>Get children count</td>
+                            <td class="good">O(1)</td>
+                            <td class="bad">O(n)*</td>
+                            <td>📚 Array</td>
+                        </tr>
+                        <tr>
+                            <td>Clone state</td>
+                            <td class="good">O(1) shallow</td>
+                            <td class="good">O(1) shallow</td>
+                            <td>🤝 Tie</td>
+                        </tr>
+                        <tr>
+                            <td>Reparent node</td>
+                            <td class="bad">O(n)</td>
+                            <td class="good">O(1)</td>
+                            <td>🔗 Linked</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p class="table-note">* Can be mitigated with cached size field</p>
+            </div>
+
+            <div class="key-insight">
+                <h3>🎯 Why Lexical Uses Linked Lists</h3>
+                <ul>
+                    <li><strong>Rich text editing = frequent inserts/deletes</strong> - O(1) wins</li>
+                    <li><strong>Parent pointers</strong> enable easy traversal up the tree</li>
+                    <li><strong>Sibling navigation</strong> is instant (next/prev)</li>
+                    <li><strong>API abstraction</strong> - Lexical hid this complexity, allowing migration from arrays
+                        to linked lists without breaking changes</li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+
+</html>

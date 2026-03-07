@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OT Visual Explainer — Collaborative Text Editing</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="ot-animation/styles.css">
+</head>
+
+<body>
+    <div class="app">
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <header class="header">
+            <div class="header-left">
+                <span class="logo">🔄</span>
+                <h1>OT <span class="accent">Visual Explainer</span></h1>
+            </div>
+            <div class="scene-indicator" id="sceneIndicator">Scene 1 / 5</div>
+        </header>
+
+        <div class="scene-container" id="sceneContainer">
+
+            <!-- ============ SCENE 1: The Problem Recap ============ -->
+            <section class="scene" id="scene1">
+                <div class="scene-header">
+                    <span class="scene-number">01</span>
+                    <h2>The Problem — Naive Apply Breaks</h2>
+                    <p class="scene-subtitle">Applying index-based deletions without adjustment causes wrong characters
+                        to be removed</p>
+                </div>
+                <div class="editors-panel">
+                    <div class="editor-box thomas">
+                        <div class="editor-label"><span class="user-dot thomas-dot"></span> Thomas</div>
+                        <div class="editor-content" id="s1-thomas"></div>
+                        <div class="op-badge" id="s1-thomas-op"></div>
+                    </div>
+                    <div class="network-area" id="s1-network">
+                        <div class="network-label">Network</div>
+                        <div class="arrow-track">
+                            <div class="net-arrow thomas-arrow" id="s1-arrow-t">DEL @3 →</div>
+                            <div class="net-arrow arthur-arrow" id="s1-arrow-a">← DEL @1</div>
+                        </div>
+                    </div>
+                    <div class="editor-box arthur">
+                        <div class="editor-label"><span class="user-dot arthur-dot"></span> Arthur</div>
+                        <div class="editor-content" id="s1-arthur"></div>
+                        <div class="op-badge" id="s1-arthur-op"></div>
+                    </div>
+                </div>
+                <div class="result-area" id="s1-result"></div>
+                <div class="step-narrative" id="s1-narrative">Click <strong>Next Step</strong> to begin.</div>
+            </section>
+
+            <!-- ============ SCENE 2: Enter OT — The Server ============ -->
+            <section class="scene" id="scene2" style="display:none">
+                <div class="scene-header">
+                    <span class="scene-number">02</span>
+                    <h2>Enter OT — The Server Transforms</h2>
+                    <p class="scene-subtitle">A central server receives operations, detects version mismatches, and
+                        transforms</p>
+                </div>
+                <div class="ot-three-panel">
+                    <div class="editor-box thomas">
+                        <div class="editor-label"><span class="user-dot thomas-dot"></span> Thomas</div>
+                        <div class="editor-content" id="s2-thomas"></div>
+                        <div class="op-badge" id="s2-thomas-op"></div>
+                    </div>
+                    <div class="server-box">
+                        <div class="server-label">🖥️ Server</div>
+                        <div class="server-doc" id="s2-server"></div>
+                        <div class="server-rev" id="s2-rev">Rev 0</div>
+                        <div class="op-badge" id="s2-server-op"></div>
+                    </div>
+                    <div class="editor-box arthur">
+                        <div class="editor-label"><span class="user-dot arthur-dot"></span> Arthur</div>
+                        <div class="editor-content" id="s2-arthur"></div>
+                        <div class="op-badge" id="s2-arthur-op"></div>
+                    </div>
+                </div>
+                <div class="result-area" id="s2-result"></div>
+                <div class="step-narrative" id="s2-narrative">OT introduces a <strong>central server</strong> that
+                    manages revisions.</div>
+            </section>
+
+            <!-- ============ SCENE 3: Transform Function ============ -->
+            <section class="scene" id="scene3" style="display:none">
+                <div class="scene-header">
+                    <span class="scene-number">03</span>
+                    <h2>The Transform Function</h2>
+                    <p class="scene-subtitle">How the server adjusts indices to account for earlier operations</p>
+                </div>
+                <div class="ot-three-panel">
+                    <div class="editor-box thomas">
+                        <div class="editor-label"><span class="user-dot thomas-dot"></span> Thomas</div>
+                        <div class="editor-content" id="s3-thomas"></div>
+                        <div class="op-badge" id="s3-thomas-op"></div>
+                    </div>
+                    <div class="server-box">
+                        <div class="server-label">🖥️ Server</div>
+                        <div class="server-doc" id="s3-server"></div>
+                        <div class="server-rev" id="s3-rev">Rev 0</div>
+                        <div class="op-badge" id="s3-server-op"></div>
+                    </div>
+                    <div class="editor-box arthur">
+                        <div class="editor-label"><span class="user-dot arthur-dot"></span> Arthur</div>
+                        <div class="editor-content" id="s3-arthur"></div>
+                        <div class="op-badge" id="s3-arthur-op"></div>
+                    </div>
+                </div>
+                <div class="transform-rule" id="s3-rule" style="display:none"></div>
+                <div class="result-area" id="s3-result"></div>
+                <div class="step-narrative" id="s3-narrative">Now let's see what happens when the index <strong>does
+                        need adjustment</strong>.</div>
+            </section>
+
+            <!-- ============ SCENE 4: Intent Preservation ============ -->
+            <section class="scene" id="scene4" style="display:none">
+                <div class="scene-header">
+                    <span class="scene-number">04</span>
+                    <h2>Intent Preservation — OT vs CRDT</h2>
+                    <p class="scene-subtitle">OT transforms the <em>meaning</em> of operations, not just positions</p>
+                </div>
+                <div class="intent-comparison">
+                    <div class="intent-panel ot-panel">
+                        <div class="intent-label">OT Approach</div>
+                        <div class="intent-doc" id="s4-ot-doc"></div>
+                        <div class="op-badge" id="s4-ot-op"></div>
+                    </div>
+                    <div class="intent-panel crdt-panel">
+                        <div class="intent-label">CRDT Approach</div>
+                        <div class="intent-doc" id="s4-crdt-doc"></div>
+                        <div class="op-badge" id="s4-crdt-op"></div>
+                    </div>
+                </div>
+                <div class="result-area" id="s4-result"></div>
+                <div class="step-narrative" id="s4-narrative">Thomas bolds a region. Arthur inserts a character inside
+                    that region. What happens?</div>
+            </section>
+
+            <!-- ============ SCENE 5: Summary ============ -->
+            <section class="scene" id="scene5" style="display:none">
+                <div class="scene-header">
+                    <span class="scene-number">05</span>
+                    <h2>Summary — How OT Works</h2>
+                    <p class="scene-subtitle">A central server with transformation functions preserves user intent</p>
+                </div>
+                <div class="summary-flow">
+                    <div class="flow-step">
+                        <div class="flow-icon">📝</div>
+                        <div class="flow-text"><strong>1. Local Edit</strong><br>User edits their local copy and tags
+                            the operation with the current revision number</div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">
+                        <div class="flow-icon">📡</div>
+                        <div class="flow-text"><strong>2. Send to Server</strong><br>Operation is sent to the central
+                            server along with the base revision</div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">
+                        <div class="flow-icon">🔄</div>
+                        <div class="flow-text"><strong>3. Transform</strong><br>Server compares revisions and transforms
+                            the operation against any concurrent changes</div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">
+                        <div class="flow-icon">✅</div>
+                        <div class="flow-text"><strong>4. Apply & Broadcast</strong><br>Transformed operation is applied
+                            and broadcast to all other clients</div>
+                    </div>
+                </div>
+                <div class="takeaway-cards">
+                    <div class="takeaway"><span>🖥️</span> Requires a <strong>central server</strong> to sequence and
+                        transform operations</div>
+                    <div class="takeaway"><span>🔢</span> Uses <strong>revision numbers</strong> to detect which ops
+                        need transformation</div>
+                    <div class="takeaway"><span>🔄</span> Transform functions adjust <strong>indices,
+                            ranges, and formatting</strong> to account for concurrent edits</div>
+                    <div class="takeaway"><span>🎯</span> Preserves <strong>user intent</strong> — the operation's
+                        meaning is maintained, not just its position</div>
+                </div>
+                <div class="summary-grid" style="margin-top:20px">
+                    <div class="summary-card ot-card">
+                        <h3>OT Strengths</h3>
+                        <ul>
+                            <li class="pro">Intent preservation via context-aware transforms</li>
+                            <li class="pro">Lower metadata overhead than CRDTs</li>
+                            <li class="pro">Proven at scale (Google Docs)</li>
+                            <li class="con">Requires central server</li>
+                            <li class="con">Complex transform function matrix</li>
+                        </ul>
+                    </div>
+                    <div class="vs-badge">VS</div>
+                    <div class="summary-card crdt-card">
+                        <h3>CRDT Strengths</h3>
+                        <ul>
+                            <li class="pro">Works peer-to-peer (no server)</li>
+                            <li class="pro">Simpler conflict model</li>
+                            <li class="pro">Inherently commutative operations</li>
+                            <li class="con">Tombstone / metadata overhead</li>
+                            <li class="con">Intent preservation is harder</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <nav class="nav-controls">
+            <button class="nav-btn" id="prevBtn" disabled>← Previous</button>
+            <div class="step-controls">
+                <button class="nav-btn primary" id="nextStepBtn">Next Step →</button>
+            </div>
+            <button class="nav-btn" id="nextSceneBtn" disabled>Next Scene ⏭</button>
+        </nav>
+    </div>
+
+    <script src="ot-animation/app.js"></script>
+</body>
+
+</html>
